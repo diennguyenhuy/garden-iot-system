@@ -1,0 +1,21 @@
+$kind: http-request
+name: localhost:3000/users
+description: ""
+url: localhost:3000/users
+method: GET
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"user1@example.com\",\r
+
+    \    \"name\": \"Alice\",\r
+
+    \    \"password\": \"password123\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0xz1}}"
+order: 1000
