@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/users/me"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const user = pm.response.json();
+      pm.test('Returns Bob profile without password', () => {
+        pm.expect(user.id).to.eql(pm.environment.get('bobId'));
+        pm.expect(user.email).to.eql(pm.environment.get('bobEmail'));
+        pm.expect(user).to.not.have.property('password');
+      });
+    language: text/javascript
+order: 10000

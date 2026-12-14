@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/gardens"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Charlie's Rooftop Garden"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{charlieToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', () => {
+        pm.response.to.have.status(201);
+      });
+      const garden = pm.response.json();
+      pm.test('Garden owned by Charlie', () => {
+        pm.expect(garden.ownerId).to.eql(pm.environment.get('charlieId'));
+      });
+      pm.environment.set('charlieGardenId', garden.id);
+    language: text/javascript
+order: 2000

@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/gardens"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const gardens = pm.response.json();
+      pm.test('Admin sees gardens from both Bob and Charlie', () => {
+        const ids = gardens.map(g => g.id);
+        pm.expect(ids).to.include(pm.environment.get('bobGardenId'));
+        pm.expect(ids).to.include(pm.environment.get('charlieGardenId'));
+      });
+    language: text/javascript
+order: 8000
