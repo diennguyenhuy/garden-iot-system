@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "{{bobEmail}}",
+      "name": "Bob",
+      "password": "password123"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const ts = Date.now();
+      pm.environment.set('bobEmail', `bob_${ts}@example.com`);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', () => {
+        pm.response.to.have.status(201);
+      });
+      const body = pm.response.json();
+      pm.test('Creates USER without exposing password', () => {
+        pm.expect(body.user.email).to.eql(pm.environment.get('bobEmail'));
+        pm.expect(body.user.role).to.eql('USER');
+        pm.expect(body.user).to.not.have.property('password');
+        pm.expect(body.accessToken).to.be.a('string').and.not.empty;
+      });
+      pm.environment.set('bobId', body.user.id);
+      pm.environment.set('bobToken', body.accessToken);
+    language: text/javascript
+order: 2000

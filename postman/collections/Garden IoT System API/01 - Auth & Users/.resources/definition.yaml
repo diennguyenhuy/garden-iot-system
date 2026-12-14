@@ -1,0 +1,3 @@
+$kind: collection
+description: Covers registration, login, Zod validation, JWT authentication, and role-based authorization.
+order: 1000

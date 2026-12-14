@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "{{bobEmail}}",
+      "password": "password123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const body = pm.response.json();
+      pm.test('Returns accessToken and safe user', () => {
+        pm.expect(body.user.id).to.eql(pm.environment.get('bobId'));
+        pm.expect(body.user).to.not.have.property('password');
+        pm.expect(body.accessToken).to.be.a('string').and.not.empty;
+      });
+      pm.environment.set('bobToken', body.accessToken);
+    language: text/javascript
+order: 6000

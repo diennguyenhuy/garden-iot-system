@@ -1,0 +1,28 @@
+name: Garden IoT - Local
+values:
+  - key: baseUrl
+    value: 'http://localhost:3000'
+  - key: adminEmail
+    value: user1@example.com
+  - key: adminPassword
+    value: password123
+  - key: adminToken
+    value: ''
+  - key: bobEmail
+    value: ''
+  - key: bobId
+    value: ''
+  - key: bobToken
+    value: ''
+  - key: charlieEmail
+    value: ''
+  - key: charlieId
+    value: ''
+  - key: charlieToken
+    value: ''
+  - key: bobGardenId
+    value: ''
+  - key: charlieGardenId
+    value: ''
+  - key: adminCreatedGardenId
+    value: ''

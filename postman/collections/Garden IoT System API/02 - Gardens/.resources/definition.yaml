@@ -1,0 +1,3 @@
+$kind: collection
+description: Covers CRUD operations, UUID validation, and ownership/RBAC rules for Gardens.
+order: 2000

@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "{{bobEmailUpper}}",
+      "name": "Bob Duplicate",
+      "password": "password123"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.variables.set('bobEmailUpper', pm.environment.get('bobEmail').toUpperCase());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 409 Conflict', () => {
+        pm.response.to.have.status(409);
+      });
+    language: text/javascript
+order: 4000

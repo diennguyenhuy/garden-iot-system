@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/users"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const users = pm.response.json();
+      pm.test('Returns array containing Bob and Charlie without passwords', () => {
+        pm.expect(users).to.be.an('array');
+        const ids = users.map(u => u.id);
+        pm.expect(ids).to.include(pm.environment.get('bobId'));
+        pm.expect(ids).to.include(pm.environment.get('charlieId'));
+        users.forEach(u => pm.expect(u).to.not.have.property('password'));
+      });
+    language: text/javascript
+order: 12000

@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{baseUrl}}/gardens"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Bob's Balcony Garden"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', () => {
+        pm.response.to.have.status(201);
+      });
+      const garden = pm.response.json();
+      pm.test('Garden owned by Bob with owner & _count included', () => {
+        pm.expect(garden.name).to.eql("Bob's Balcony Garden");
+        pm.expect(garden.ownerId).to.eql(pm.environment.get('bobId'));
+        pm.expect(garden.owner.id).to.eql(pm.environment.get('bobId'));
+        pm.expect(garden._count).to.include.keys(['vegetables', 'devices', 'sales']);
+      });
+      pm.environment.set('bobGardenId', garden.id);
+    language: text/javascript
+order: 1000
