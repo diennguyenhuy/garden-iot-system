@@ -26,3 +26,11 @@ values:
     value: ''
   - key: adminCreatedGardenId
     value: ''
+  - key: vegBobGardenId
+    value: ''
+  - key: vegCharlieGardenId
+    value: ''
+  - key: bobVegetableId
+    value: ''
+  - key: charlieVegetableId
+    value: ''

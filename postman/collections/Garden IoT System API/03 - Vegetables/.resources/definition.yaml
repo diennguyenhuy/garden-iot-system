@@ -1,0 +1,3 @@
+$kind: collection
+description: Covers CRUD, stock rules (quantitySold <= quantityImported), ownership, and transactional price history for Vegetables.
+order: 3000

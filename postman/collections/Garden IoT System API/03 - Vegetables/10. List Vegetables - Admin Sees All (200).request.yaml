@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/vegetables"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const list = pm.response.json();
+      pm.test('Admin sees vegetables from both Bob and Charlie', () => {
+        const ids = list.map(v => v.id);
+        pm.expect(ids).to.include(pm.environment.get('bobVegetableId'));
+        pm.expect(ids).to.include(pm.environment.get('charlieVegetableId'));
+      });
+    language: text/javascript
+order: 10000

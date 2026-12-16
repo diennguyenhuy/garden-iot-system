@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{baseUrl}}/vegetables"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "gardenId": "{{vegBobGardenId}}",
+      "name": "Spinach",
+      "quantityImported": 50,
+      "sellingPrice": 15000
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', () => {
+        pm.response.to.have.status(201);
+      });
+      const veg = pm.response.json();
+      pm.test('Vegetable created with initial stock and sellingPrice', () => {
+        pm.expect(veg.name).to.eql('Spinach');
+        pm.expect(veg.gardenId).to.eql(pm.environment.get('vegBobGardenId'));
+        pm.expect(veg.quantityImported).to.eql(50);
+        pm.expect(veg.quantitySold).to.eql(0);
+        pm.expect(Number(veg.sellingPrice)).to.eql(15000);
+      });
+      pm.environment.set('bobVegetableId', veg.id);
+    language: text/javascript
+order: 3000

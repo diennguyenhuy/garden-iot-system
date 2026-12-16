@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/vegetables/{{bobVegetableId}}/price"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const data = pm.response.json();
+      pm.test('Initial price history has 1 active record at 15000', () => {
+        pm.expect(Number(data.currentPrice)).to.eql(15000);
+        pm.expect(data.history).to.have.lengthOf(1);
+        pm.expect(Number(data.history[0].price)).to.eql(15000);
+        pm.expect(data.history[0].effectiveTo).to.be.null;
+      });
+    language: text/javascript
+order: 16000

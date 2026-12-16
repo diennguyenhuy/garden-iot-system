@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/vegetables/{{bobVegetableId}}/price"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "price": 22000
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const data = pm.response.json();
+      pm.test('Price updated to 22000', () => {
+        pm.expect(Number(data.vegetable.sellingPrice)).to.eql(22000);
+        pm.expect(Number(data.priceRecord.price)).to.eql(22000);
+      });
+    language: text/javascript
+order: 18000
