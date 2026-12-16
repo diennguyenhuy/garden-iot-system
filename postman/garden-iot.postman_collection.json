@@ -934,6 +934,728 @@
           }
         }
       ]
+    },
+    {
+      "name": "03 - Vegetables",
+      "description": "Covers CRUD, stock rules (quantitySold <= quantityImported), ownership, and transactional price history for Vegetables.",
+      "item": [
+        {
+          "name": "01. Setup - Bob Creates Garden for Vegetables (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('vegBobGardenId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob Vegetable Test Garden\"\n}"
+            },
+            "url": "{{baseUrl}}/gardens"
+          }
+        },
+        {
+          "name": "02. Setup - Charlie Creates Garden for Vegetables (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('vegCharlieGardenId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charlie Vegetable Test Garden\"\n}"
+            },
+            "url": "{{baseUrl}}/gardens"
+          }
+        },
+        {
+          "name": "03. Create Vegetable - Bob Spinach (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const veg = pm.response.json();",
+                  "pm.test('Vegetable created with initial stock and sellingPrice', () => {",
+                  "  pm.expect(veg.name).to.eql('Spinach');",
+                  "  pm.expect(veg.gardenId).to.eql(pm.environment.get('vegBobGardenId'));",
+                  "  pm.expect(veg.quantityImported).to.eql(50);",
+                  "  pm.expect(veg.quantitySold).to.eql(0);",
+                  "  pm.expect(Number(veg.sellingPrice)).to.eql(15000);",
+                  "});",
+                  "pm.environment.set('bobVegetableId', veg.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{vegBobGardenId}}\",\n  \"name\": \"Spinach\",\n  \"quantityImported\": 50,\n  \"sellingPrice\": 15000\n}"
+            },
+            "url": "{{baseUrl}}/vegetables"
+          }
+        },
+        {
+          "name": "04. Create Vegetable - Charlie Tomato (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('charlieVegetableId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{vegCharlieGardenId}}\",\n  \"name\": \"Tomato\",\n  \"quantityImported\": 30,\n  \"sellingPrice\": 20000\n}"
+            },
+            "url": "{{baseUrl}}/vegetables"
+          }
+        },
+        {
+          "name": "05. Create Vegetable - Charlie In Bob Garden Forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{vegBobGardenId}}\",\n  \"name\": \"Intruder Lettuce\",\n  \"quantityImported\": 10,\n  \"sellingPrice\": 12000\n}"
+            },
+            "url": "{{baseUrl}}/vegetables"
+          }
+        },
+        {
+          "name": "06. Create Vegetable - Negative Price Invalid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{vegBobGardenId}}\",\n  \"name\": \"Bad Price Veg\",\n  \"quantityImported\": 10,\n  \"sellingPrice\": -500\n}"
+            },
+            "url": "{{baseUrl}}/vegetables"
+          }
+        },
+        {
+          "name": "07. List Vegetables - Bob Sees Only Own (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "pm.test('Bob only sees vegetables in his own gardens', () => {",
+                  "  const ids = list.map(v => v.id);",
+                  "  pm.expect(ids).to.include(pm.environment.get('bobVegetableId'));",
+                  "  pm.expect(ids).to.not.include(pm.environment.get('charlieVegetableId'));",
+                  "  list.forEach(v => pm.expect(v.garden.ownerId).to.eql(pm.environment.get('bobId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables"
+          }
+        },
+        {
+          "name": "08. List Vegetables - Filter By GardenId (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "pm.test('All vegetables belong to requested gardenId', () => {",
+                  "  pm.expect(list).to.be.an('array').and.not.empty;",
+                  "  list.forEach(v => pm.expect(v.gardenId).to.eql(pm.environment.get('vegBobGardenId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables?gardenId={{vegBobGardenId}}"
+          }
+        },
+        {
+          "name": "09. List Vegetables - Charlie Filters Bob Garden Forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables?gardenId={{vegBobGardenId}}"
+          }
+        },
+        {
+          "name": "10. List Vegetables - Admin Sees All (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const list = pm.response.json();",
+                  "pm.test('Admin sees vegetables from both Bob and Charlie', () => {",
+                  "  const ids = list.map(v => v.id);",
+                  "  pm.expect(ids).to.include(pm.environment.get('bobVegetableId'));",
+                  "  pm.expect(ids).to.include(pm.environment.get('charlieVegetableId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables"
+          }
+        },
+        {
+          "name": "11. Get Vegetable Detail - Bob Own (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns requested vegetable', () => {",
+                  "  pm.expect(pm.response.json().id).to.eql(pm.environment.get('bobVegetableId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}"
+          }
+        },
+        {
+          "name": "12. Get Vegetable Detail - Charlie Forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}"
+          }
+        },
+        {
+          "name": "13. Update Vegetable - Valid Stock & Name (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const veg = pm.response.json();",
+                  "pm.test('Updated name, quantityImported, quantitySold', () => {",
+                  "  pm.expect(veg.name).to.eql('Organic Spinach');",
+                  "  pm.expect(veg.quantityImported).to.eql(60);",
+                  "  pm.expect(veg.quantitySold).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Organic Spinach\",\n  \"quantityImported\": 60,\n  \"quantitySold\": 10\n}"
+            },
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}"
+          }
+        },
+        {
+          "name": "14. Update Vegetable - Sold Exceeds Imported (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantitySold\": 100\n}"
+            },
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}"
+          }
+        },
+        {
+          "name": "15. Update Vegetable - Empty Body Invalid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}"
+          }
+        },
+        {
+          "name": "16. Get Price History - Initial 1 Record (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Initial price history has 1 active record at 15000', () => {",
+                  "  pm.expect(Number(data.currentPrice)).to.eql(15000);",
+                  "  pm.expect(data.history).to.have.lengthOf(1);",
+                  "  pm.expect(Number(data.history[0].price)).to.eql(15000);",
+                  "  pm.expect(data.history[0].effectiveTo).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}/price"
+          }
+        },
+        {
+          "name": "17. Update Price via POST - 18000 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Price updated to 18000 in both vegetable and new priceRecord', () => {",
+                  "  pm.expect(Number(data.vegetable.sellingPrice)).to.eql(18000);",
+                  "  pm.expect(Number(data.priceRecord.price)).to.eql(18000);",
+                  "  pm.expect(data.priceRecord.effectiveTo).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 18000\n}"
+            },
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}/price"
+          }
+        },
+        {
+          "name": "18. Update Price via PUT - 22000 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Price updated to 22000', () => {",
+                  "  pm.expect(Number(data.vegetable.sellingPrice)).to.eql(22000);",
+                  "  pm.expect(Number(data.priceRecord.price)).to.eql(22000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 22000\n}"
+            },
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}/price"
+          }
+        },
+        {
+          "name": "19. Get Price History - 3 Records Properly Closed (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('History preserves all 3 prices with only latest active', () => {",
+                  "  pm.expect(Number(data.currentPrice)).to.eql(22000);",
+                  "  pm.expect(data.history).to.have.lengthOf(3);",
+                  "  pm.expect(Number(data.history[0].price)).to.eql(22000);",
+                  "  pm.expect(data.history[0].effectiveTo).to.be.null;",
+                  "  pm.expect(Number(data.history[1].price)).to.eql(18000);",
+                  "  pm.expect(data.history[1].effectiveTo).to.not.be.null;",
+                  "  pm.expect(Number(data.history[2].price)).to.eql(15000);",
+                  "  pm.expect(data.history[2].effectiveTo).to.not.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}/price"
+          }
+        },
+        {
+          "name": "20. Update Price - Charlie Forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1\n}"
+            },
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}/price"
+          }
+        },
+        {
+          "name": "21. Delete Vegetable - Bob Success (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', () => {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}"
+          }
+        },
+        {
+          "name": "22. Get Deleted Vegetable (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Deleted vegetable returns 404 Not Found', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables/{{bobVegetableId}}"
+          }
+        },
+        {
+          "name": "23. Cleanup - Delete Bob Veg Garden (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cleanup Bob garden returns 204', () => {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/gardens/{{vegBobGardenId}}"
+          }
+        },
+        {
+          "name": "24. Cleanup - Delete Charlie Veg Garden (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cleanup Charlie garden returns 204', () => {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/gardens/{{vegCharlieGardenId}}"
+          }
+        }
+      ]
     }
   ]
 }

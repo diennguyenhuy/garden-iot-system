@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/vegetables"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "gardenId": "{{vegCharlieGardenId}}",
+      "name": "Tomato",
+      "quantityImported": 30,
+      "sellingPrice": 20000
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{charlieToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', () => {
+        pm.response.to.have.status(201);
+      });
+      pm.environment.set('charlieVegetableId', pm.response.json().id);
+    language: text/javascript
+order: 4000

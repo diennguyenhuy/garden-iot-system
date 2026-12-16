@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{baseUrl}}/vegetables/{{bobVegetableId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "Organic Spinach",
+      "quantityImported": 60,
+      "quantitySold": 10
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const veg = pm.response.json();
+      pm.test('Updated name, quantityImported, quantitySold', () => {
+        pm.expect(veg.name).to.eql('Organic Spinach');
+        pm.expect(veg.quantityImported).to.eql(60);
+        pm.expect(veg.quantitySold).to.eql(10);
+      });
+    language: text/javascript
+order: 13000

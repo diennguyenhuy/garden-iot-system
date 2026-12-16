@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/vegetables?gardenId={{vegBobGardenId}}"
+method: GET
+queryParams:
+  gardenId: "{{vegBobGardenId}}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const list = pm.response.json();
+      pm.test('All vegetables belong to requested gardenId', () => {
+        pm.expect(list).to.be.an('array').and.not.empty;
+        list.forEach(v => pm.expect(v.gardenId).to.eql(pm.environment.get('vegBobGardenId')));
+      });
+    language: text/javascript
+order: 8000

@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/vegetables"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "gardenId": "{{vegBobGardenId}}",
+      "name": "Intruder Lettuce",
+      "quantityImported": 10,
+      "sellingPrice": 12000
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{charlieToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 403 Forbidden', () => {
+        pm.response.to.have.status(403);
+      });
+    language: text/javascript
+order: 5000
