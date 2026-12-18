@@ -1,0 +1,3 @@
+$kind: collection
+description: Covers multi-item transactional sales, stock checks, atomic rollback, price snapshots, and historical preservation on garden deletion.
+order: 4000

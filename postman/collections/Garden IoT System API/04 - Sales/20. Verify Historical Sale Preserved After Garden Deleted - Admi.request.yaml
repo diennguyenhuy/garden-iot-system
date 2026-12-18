@@ -1,0 +1,23 @@
+$kind: http-request
+name: 20. Verify Historical Sale Preserved After Garden Deleted - Admin (200)
+url: "{{baseUrl}}/sales/{{bobSaleId}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const sale = pm.response.json();
+      pm.test('Sale keeps gardenName & totalAmount while gardenId is null', () => {
+        pm.expect(sale.gardenId).to.be.null;
+        pm.expect(sale.gardenName).to.eql('Bob Sales Test Garden');
+        pm.expect(Number(sale.totalAmount)).to.eql(110000);
+        pm.expect(sale.items).to.have.lengthOf(2);
+      });
+    language: text/javascript
+order: 20000

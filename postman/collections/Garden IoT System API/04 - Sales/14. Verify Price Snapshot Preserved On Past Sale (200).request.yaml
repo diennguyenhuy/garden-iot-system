@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/sales/{{bobSaleId}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const sale = pm.response.json();
+      pm.test('Past sale keeps original unitPrice 15000 and totalAmount 110000', () => {
+        pm.expect(Number(sale.totalAmount)).to.eql(110000);
+        const spinachItem = sale.items.find(i => i.vegetableId === pm.environment.get('saleBobVeg1Id'));
+        pm.expect(Number(spinachItem.unitPrice)).to.eql(15000);
+      });
+    language: text/javascript
+order: 14000
