@@ -34,3 +34,15 @@ values:
     value: ''
   - key: charlieVegetableId
     value: ''
+  - key: saleBobGardenId
+    value: ''
+  - key: saleCharlieGardenId
+    value: ''
+  - key: saleBobVeg1Id
+    value: ''
+  - key: saleBobVeg2Id
+    value: ''
+  - key: saleCharlieVegId
+    value: ''
+  - key: bobSaleId
+    value: ''

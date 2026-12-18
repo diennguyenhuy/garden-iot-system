@@ -1656,6 +1656,592 @@
           }
         }
       ]
+    },
+    {
+      "name": "04 - Sales",
+      "description": "Covers multi-item transactional sales, stock checks, atomic rollback, price snapshots, and historical preservation on garden deletion.",
+      "item": [
+        {
+          "name": "01. Setup - Bob Creates Garden for Sales (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('saleBobGardenId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob Sales Test Garden\"\n}"
+            },
+            "url": "{{baseUrl}}/gardens"
+          }
+        },
+        {
+          "name": "02. Setup - Charlie Creates Garden for Sales (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('saleCharlieGardenId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charlie Sales Test Garden\"\n}"
+            },
+            "url": "{{baseUrl}}/gardens"
+          }
+        },
+        {
+          "name": "03. Setup - Bob Creates Spinach (qty 20, price 15000) (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('saleBobVeg1Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{saleBobGardenId}}\",\n  \"name\": \"Spinach\",\n  \"quantityImported\": 20,\n  \"sellingPrice\": 15000\n}"
+            },
+            "url": "{{baseUrl}}/vegetables"
+          }
+        },
+        {
+          "name": "04. Setup - Bob Creates Kale (qty 10, price 25000) (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('saleBobVeg2Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{saleBobGardenId}}\",\n  \"name\": \"Kale\",\n  \"quantityImported\": 10,\n  \"sellingPrice\": 25000\n}"
+            },
+            "url": "{{baseUrl}}/vegetables"
+          }
+        },
+        {
+          "name": "05. Setup - Charlie Creates Tomato (qty 15, price 20000) (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('saleCharlieVegId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{saleCharlieGardenId}}\",\n  \"name\": \"Tomato\",\n  \"quantityImported\": 15,\n  \"sellingPrice\": 20000\n}"
+            },
+            "url": "{{baseUrl}}/vegetables"
+          }
+        },
+        {
+          "name": "06. Create Sale - Empty Items Invalid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{saleBobGardenId}}\",\n  \"items\": []\n}"
+            },
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "07. Create Sale - Duplicate VegetableId Invalid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{saleBobGardenId}}\",\n  \"items\": [\n    { \"vegetableId\": \"{{saleBobVeg1Id}}\", \"quantity\": 1 },\n    { \"vegetableId\": \"{{saleBobVeg1Id}}\", \"quantity\": 2 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "08. Create Sale - Cross-Garden Vegetable Rejected (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{saleBobGardenId}}\",\n  \"items\": [\n    { \"vegetableId\": \"{{saleCharlieVegId}}\", \"quantity\": 1 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "09. Create Sale - Insufficient Stock Triggers Rollback (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{saleBobGardenId}}\",\n  \"items\": [\n    { \"vegetableId\": \"{{saleBobVeg1Id}}\", \"quantity\": 5 },\n    { \"vegetableId\": \"{{saleBobVeg2Id}}\", \"quantity\": 99 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "10. Verify Atomic Rollback - Spinach quantitySold Still 0 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Spinach quantitySold remained 0 after failed sale rollback', () => {",
+                  "  pm.expect(pm.response.json().quantitySold).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables/{{saleBobVeg1Id}}"
+          }
+        },
+        {
+          "name": "11. Create Sale - Bob Multi-Item Success (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const sale = pm.response.json();",
+                  "pm.test('Calculates totalAmount 110000 and creates 2 snapshot items', () => {",
+                  "  pm.expect(Number(sale.totalAmount)).to.eql(110000);",
+                  "  pm.expect(sale.gardenName).to.eql('Bob Sales Test Garden');",
+                  "  pm.expect(sale.items).to.have.lengthOf(2);",
+                  "});",
+                  "pm.environment.set('bobSaleId', sale.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{saleBobGardenId}}\",\n  \"items\": [\n    { \"vegetableId\": \"{{saleBobVeg1Id}}\", \"quantity\": 4 },\n    { \"vegetableId\": \"{{saleBobVeg2Id}}\", \"quantity\": 2 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "12. Verify Stock Updated - Spinach quantitySold is 4 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Spinach quantitySold incremented to 4', () => {",
+                  "  pm.expect(pm.response.json().quantitySold).to.eql(4);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/vegetables/{{saleBobVeg1Id}}"
+          }
+        },
+        {
+          "name": "13. Change Spinach Price After Sale - 99000 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 99000\n}"
+            },
+            "url": "{{baseUrl}}/vegetables/{{saleBobVeg1Id}}/price"
+          }
+        },
+        {
+          "name": "14. Verify Price Snapshot Preserved On Past Sale (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const sale = pm.response.json();",
+                  "pm.test('Past sale keeps original unitPrice 15000 and totalAmount 110000', () => {",
+                  "  pm.expect(Number(sale.totalAmount)).to.eql(110000);",
+                  "  const spinachItem = sale.items.find(i => i.vegetableId === pm.environment.get('saleBobVeg1Id'));",
+                  "  pm.expect(Number(spinachItem.unitPrice)).to.eql(15000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sales/{{bobSaleId}}"
+          }
+        },
+        {
+          "name": "15. Get Sale Detail - Charlie Forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sales/{{bobSaleId}}"
+          }
+        },
+        {
+          "name": "16. List Sales - Bob Filters By GardenId (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const sales = pm.response.json();",
+                  "pm.test('Contains Bob sale', () => {",
+                  "  const ids = sales.map(s => s.id);",
+                  "  pm.expect(ids).to.include(pm.environment.get('bobSaleId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sales?gardenId={{saleBobGardenId}}"
+          }
+        },
+        {
+          "name": "17. List Sales - Charlie Filters Bob Garden Forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sales?gardenId={{saleBobGardenId}}"
+          }
+        },
+        {
+          "name": "18. Cleanup - Delete Bob Sales Garden (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Delete garden with sales succeeds (ON DELETE SET NULL)', () => {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/gardens/{{saleBobGardenId}}"
+          }
+        },
+        {
+          "name": "19. Cleanup - Delete Charlie Sales Garden (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', () => {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/gardens/{{saleCharlieGardenId}}"
+          }
+        },
+        {
+          "name": "20. Verify Historical Sale Preserved After Garden Deleted - Admin (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const sale = pm.response.json();",
+                  "pm.test('Sale keeps gardenName & totalAmount while gardenId is null', () => {",
+                  "  pm.expect(sale.gardenId).to.be.null;",
+                  "  pm.expect(sale.gardenName).to.eql('Bob Sales Test Garden');",
+                  "  pm.expect(Number(sale.totalAmount)).to.eql(110000);",
+                  "  pm.expect(sale.items).to.have.lengthOf(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sales/{{bobSaleId}}"
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/vegetables"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "gardenId": "{{saleBobGardenId}}",
+      "name": "Spinach",
+      "quantityImported": 20,
+      "sellingPrice": 15000
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', () => {
+        pm.response.to.have.status(201);
+      });
+      pm.environment.set('saleBobVeg1Id', pm.response.json().id);
+    language: text/javascript
+order: 3000

@@ -1,0 +1,34 @@
+$kind: http-request
+url: "{{baseUrl}}/sales"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "gardenId": "{{saleBobGardenId}}",
+      "items": [
+        { "vegetableId": "{{saleBobVeg1Id}}", "quantity": 4 },
+        { "vegetableId": "{{saleBobVeg2Id}}", "quantity": 2 }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', () => {
+        pm.response.to.have.status(201);
+      });
+      const sale = pm.response.json();
+      pm.test('Calculates totalAmount 110000 and creates 2 snapshot items', () => {
+        pm.expect(Number(sale.totalAmount)).to.eql(110000);
+        pm.expect(sale.gardenName).to.eql('Bob Sales Test Garden');
+        pm.expect(sale.items).to.have.lengthOf(2);
+      });
+      pm.environment.set('bobSaleId', sale.id);
+    language: text/javascript
+order: 11000

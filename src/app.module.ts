@@ -12,6 +12,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from './common/guards/roles.guard.js';
 import { GardensModule } from './gardens/gardens.module.js';
 import { VegetablesModule } from './vegetables/vegetables.module.js';
+import { SalesModule } from './sales/sales.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -34,6 +35,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     GardensModule,
     VegetablesModule,
+    SalesModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/sales"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "gardenId": "{{saleBobGardenId}}",
+      "items": [
+        { "vegetableId": "{{saleCharlieVegId}}", "quantity": 1 }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 400 Bad Request', () => {
+        pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 8000
