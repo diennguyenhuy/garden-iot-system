@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/revenue/summary?period=week&date=2025-06-04&gardenId={{revBobGardenId}}"
+method: GET
+queryParams:
+  period: week
+  date: 2025-06-04
+  gardenId: "{{revBobGardenId}}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const data = pm.response.json();
+      pm.test('Week summary aggregates Sale #1 + #2 = 50000.00', () => {
+        pm.expect(data.period).to.eql('week');
+        pm.expect(data.totalRevenue).to.eql('50000.00');
+        pm.expect(data.saleCount).to.eql(2);
+      });
+    language: text/javascript
+order: 10000

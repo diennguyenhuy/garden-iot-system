@@ -13,6 +13,7 @@ import { RolesGuard } from './common/guards/roles.guard.js';
 import { GardensModule } from './gardens/gardens.module.js';
 import { VegetablesModule } from './vegetables/vegetables.module.js';
 import { SalesModule } from './sales/sales.module.js';
+import { RevenueModule } from './revenue/revenue.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -36,6 +37,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     GardensModule,
     VegetablesModule,
     SalesModule,
+    RevenueModule,
   ],
   controllers: [AppController],
   providers: [

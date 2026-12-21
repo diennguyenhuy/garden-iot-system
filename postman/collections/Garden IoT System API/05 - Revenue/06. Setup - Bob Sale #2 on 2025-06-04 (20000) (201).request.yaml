@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/sales"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "gardenId": "{{revBobGardenId}}",
+      "soldAt": "2025-06-04T10:30:00.000Z",
+      "items": [{ "vegetableId": "{{revBobVegId}}", "quantity": 2 }]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', () => {
+        pm.response.to.have.status(201);
+      });
+    language: text/javascript
+order: 6000

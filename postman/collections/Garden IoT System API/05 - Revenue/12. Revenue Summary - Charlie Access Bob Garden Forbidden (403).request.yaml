@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/revenue/summary?period=month&date=2025-06-10&gardenId={{revBobGardenId}}"
+method: GET
+queryParams:
+  period: month
+  date: 2025-06-10
+  gardenId: "{{revBobGardenId}}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{charlieToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 403 Forbidden', () => {
+        pm.response.to.have.status(403);
+      });
+    language: text/javascript
+order: 12000

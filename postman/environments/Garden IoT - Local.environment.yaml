@@ -46,3 +46,11 @@ values:
     value: ''
   - key: bobSaleId
     value: ''
+  - key: revBobGardenId
+    value: ''
+  - key: revCharlieGardenId
+    value: ''
+  - key: revBobVegId
+    value: ''
+  - key: revCharlieVegId
+    value: ''
