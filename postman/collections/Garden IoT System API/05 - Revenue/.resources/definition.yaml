@@ -1,0 +1,3 @@
+$kind: collection
+description: Covers revenue summary (day/week/month), time-series breakdown (DATE_TRUNC), and revenue grouped by garden with RBAC/ownership checks.
+order: 5000

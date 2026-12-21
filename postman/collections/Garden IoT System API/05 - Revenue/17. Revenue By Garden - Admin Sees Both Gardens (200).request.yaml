@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/revenue/by-garden?from=2025-06-01T00:00:00.000Z&to=2025-06-30T23:59:59.000Z"
+method: GET
+queryParams:
+  from: 2025-06-01T00:00:00.000Z
+  to: 2025-06-30T23:59:59.000Z
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const data = pm.response.json();
+      pm.test('Admin sees both Bob (100000.00) and Charlie (80000.00)', () => {
+        const bobRow = data.items.find(i => i.gardenId === pm.environment.get('revBobGardenId'));
+        const charlieRow = data.items.find(i => i.gardenId === pm.environment.get('revCharlieGardenId'));
+        pm.expect(bobRow.totalRevenue).to.eql('100000.00');
+        pm.expect(charlieRow.totalRevenue).to.eql('80000.00');
+      });
+    language: text/javascript
+order: 17000

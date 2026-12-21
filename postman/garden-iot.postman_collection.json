@@ -2242,6 +2242,567 @@
           }
         }
       ]
+    },
+    {
+      "name": "05 - Revenue",
+      "description": "Covers revenue summary (day/week/month), time-series breakdown (DATE_TRUNC), and revenue grouped by garden with RBAC/ownership checks.",
+      "item": [
+        {
+          "name": "01. Setup - Bob Creates Garden for Revenue (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('revBobGardenId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob Revenue Garden\"\n}"
+            },
+            "url": "{{baseUrl}}/gardens"
+          }
+        },
+        {
+          "name": "02. Setup - Charlie Creates Garden for Revenue (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('revCharlieGardenId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Charlie Revenue Garden\"\n}"
+            },
+            "url": "{{baseUrl}}/gardens"
+          }
+        },
+        {
+          "name": "03. Setup - Bob Creates Veg (qty 100, price 10000) (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('revBobVegId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{revBobGardenId}}\",\n  \"name\": \"Revenue Lettuce\",\n  \"quantityImported\": 100,\n  \"sellingPrice\": 10000\n}"
+            },
+            "url": "{{baseUrl}}/vegetables"
+          }
+        },
+        {
+          "name": "04. Setup - Charlie Creates Veg (qty 100, price 20000) (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('revCharlieVegId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{revCharlieGardenId}}\",\n  \"name\": \"Revenue Carrot\",\n  \"quantityImported\": 100,\n  \"sellingPrice\": 20000\n}"
+            },
+            "url": "{{baseUrl}}/vegetables"
+          }
+        },
+        {
+          "name": "05. Setup - Bob Sale #1 on 2025-06-02 (30000) (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{revBobGardenId}}\",\n  \"soldAt\": \"2025-06-02T08:00:00.000Z\",\n  \"items\": [{ \"vegetableId\": \"{{revBobVegId}}\", \"quantity\": 3 }]\n}"
+            },
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "06. Setup - Bob Sale #2 on 2025-06-04 (20000) (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{revBobGardenId}}\",\n  \"soldAt\": \"2025-06-04T10:30:00.000Z\",\n  \"items\": [{ \"vegetableId\": \"{{revBobVegId}}\", \"quantity\": 2 }]\n}"
+            },
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "07. Setup - Bob Sale #3 on 2025-06-15 (50000) (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{revBobGardenId}}\",\n  \"soldAt\": \"2025-06-15T14:00:00.000Z\",\n  \"items\": [{ \"vegetableId\": \"{{revBobVegId}}\", \"quantity\": 5 }]\n}"
+            },
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "08. Setup - Charlie Sale on 2025-06-02 (80000) (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{revCharlieGardenId}}\",\n  \"soldAt\": \"2025-06-02T09:00:00.000Z\",\n  \"items\": [{ \"vegetableId\": \"{{revCharlieVegId}}\", \"quantity\": 4 }]\n}"
+            },
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "09. Revenue Summary - Day 2025-06-02 Bob Garden (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Day summary equals 30000.00 with 1 sale', () => {",
+                  "  pm.expect(data.period).to.eql('day');",
+                  "  pm.expect(data.totalRevenue).to.eql('30000.00');",
+                  "  pm.expect(data.saleCount).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/revenue/summary?period=day&date=2025-06-02&gardenId={{revBobGardenId}}"
+          }
+        },
+        {
+          "name": "10. Revenue Summary - Week of 2025-06-04 Bob Garden (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Week summary aggregates Sale #1 + #2 = 50000.00', () => {",
+                  "  pm.expect(data.period).to.eql('week');",
+                  "  pm.expect(data.totalRevenue).to.eql('50000.00');",
+                  "  pm.expect(data.saleCount).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/revenue/summary?period=week&date=2025-06-04&gardenId={{revBobGardenId}}"
+          }
+        },
+        {
+          "name": "11. Revenue Summary - Month 2025-06 Bob Garden (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Month summary aggregates all 3 sales = 100000.00', () => {",
+                  "  pm.expect(data.period).to.eql('month');",
+                  "  pm.expect(data.totalRevenue).to.eql('100000.00');",
+                  "  pm.expect(data.saleCount).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/revenue/summary?period=month&date=2025-06-10&gardenId={{revBobGardenId}}"
+          }
+        },
+        {
+          "name": "12. Revenue Summary - Charlie Access Bob Garden Forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/revenue/summary?period=month&date=2025-06-10&gardenId={{revBobGardenId}}"
+          }
+        },
+        {
+          "name": "13. Revenue Summary - Invalid Period (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/revenue/summary?period=year"
+          }
+        },
+        {
+          "name": "14. Revenue Breakdown - By Day in June 2025 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Returns 3 daily buckets: 30000, 20000, 50000', () => {",
+                  "  pm.expect(data.items).to.have.lengthOf(3);",
+                  "  pm.expect(data.items.map(i => i.totalRevenue)).to.eql(['30000.00', '20000.00', '50000.00']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/revenue/breakdown?groupBy=day&from=2025-06-01T00:00:00.000Z&to=2025-06-30T23:59:59.000Z&gardenId={{revBobGardenId}}"
+          }
+        },
+        {
+          "name": "15. Revenue Breakdown - By Week in June 2025 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Returns 2 weekly buckets: 50000 and 50000', () => {",
+                  "  pm.expect(data.items).to.have.lengthOf(2);",
+                  "  pm.expect(data.items.map(i => i.totalRevenue)).to.eql(['50000.00', '50000.00']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/revenue/breakdown?groupBy=week&from=2025-06-01T00:00:00.000Z&to=2025-06-30T23:59:59.000Z&gardenId={{revBobGardenId}}"
+          }
+        },
+        {
+          "name": "16. Revenue By Garden - Bob Sees Only Own (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Bob sees only his garden with 100000.00', () => {",
+                  "  const ids = data.items.map(i => i.gardenId);",
+                  "  pm.expect(ids).to.include(pm.environment.get('revBobGardenId'));",
+                  "  pm.expect(ids).to.not.include(pm.environment.get('revCharlieGardenId'));",
+                  "  const bobRow = data.items.find(i => i.gardenId === pm.environment.get('revBobGardenId'));",
+                  "  pm.expect(bobRow.totalRevenue).to.eql('100000.00');",
+                  "  pm.expect(bobRow.saleCount).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/revenue/by-garden?from=2025-06-01T00:00:00.000Z&to=2025-06-30T23:59:59.000Z"
+          }
+        },
+        {
+          "name": "17. Revenue By Garden - Admin Sees Both Gardens (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test('Admin sees both Bob (100000.00) and Charlie (80000.00)', () => {",
+                  "  const bobRow = data.items.find(i => i.gardenId === pm.environment.get('revBobGardenId'));",
+                  "  const charlieRow = data.items.find(i => i.gardenId === pm.environment.get('revCharlieGardenId'));",
+                  "  pm.expect(bobRow.totalRevenue).to.eql('100000.00');",
+                  "  pm.expect(charlieRow.totalRevenue).to.eql('80000.00');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/revenue/by-garden?from=2025-06-01T00:00:00.000Z&to=2025-06-30T23:59:59.000Z"
+          }
+        },
+        {
+          "name": "18. Cleanup - Delete Bob Revenue Garden (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', () => {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/gardens/{{revBobGardenId}}"
+          }
+        },
+        {
+          "name": "19. Cleanup - Delete Charlie Revenue Garden (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', () => {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/gardens/{{revCharlieGardenId}}"
+          }
+        }
+      ]
     }
   ]
 }
