@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/devices"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "gardenId": "{{devCharlieGardenId}}",
+      "deviceIdentifier": "{{charlieDeviceIdentifier}}"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{charlieToken}}"
+scripts:
+  - type: beforeRequest
+    code: pm.environment.set('charlieDeviceIdentifier', `esp32-charlie-${Date.now()}`);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', () => {
+        pm.response.to.have.status(201);
+      });
+      pm.environment.set('charlieDeviceId', pm.response.json().id);
+    language: text/javascript
+order: 5000

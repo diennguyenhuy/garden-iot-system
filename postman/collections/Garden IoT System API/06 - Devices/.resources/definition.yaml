@@ -1,0 +1,3 @@
+$kind: collection
+description: Covers IoT device registration, MQTT-safe identifier validation, uniqueness (409), garden transfer ownership checks, and deletion.
+order: 6000

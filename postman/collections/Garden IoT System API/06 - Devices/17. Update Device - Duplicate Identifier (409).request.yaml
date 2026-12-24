@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/devices/{{bobDeviceId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "deviceIdentifier": "{{charlieDeviceIdentifier}}"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 409 Conflict', () => {
+        pm.response.to.have.status(409);
+      });
+    language: text/javascript
+order: 17000

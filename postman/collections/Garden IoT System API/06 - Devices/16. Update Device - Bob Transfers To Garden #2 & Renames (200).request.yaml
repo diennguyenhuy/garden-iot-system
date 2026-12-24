@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{baseUrl}}/devices/{{bobDeviceId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "gardenId": "{{devBobGarden2Id}}",
+      "deviceIdentifier": "{{bobDeviceIdentifier}}"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: beforeRequest
+    code: pm.environment.set('bobDeviceIdentifier', `esp32-bob-v2-${Date.now()}`);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const dev = pm.response.json();
+      pm.test('Device transferred to Garden #2 and renamed', () => {
+        pm.expect(dev.gardenId).to.eql(pm.environment.get('devBobGarden2Id'));
+        pm.expect(dev.deviceIdentifier).to.eql(pm.environment.get('bobDeviceIdentifier'));
+      });
+    language: text/javascript
+order: 16000

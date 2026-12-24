@@ -3,5 +3,7 @@ description: |-
   Automated API test suite for Garden IoT System (NestJS 12 + Prisma 7 + Zod + Passport JWT).
 
   Prerequisites:
+
   - Server running at {{baseUrl}}
+      
   - An existing ADMIN user matching {{adminEmail}} / {{adminPassword}}
