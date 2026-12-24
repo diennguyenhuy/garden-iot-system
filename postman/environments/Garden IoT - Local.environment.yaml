@@ -54,3 +54,17 @@ values:
     value: ''
   - key: revCharlieVegId
     value: ''
+  - key: devBobGarden1Id
+    value: ''
+  - key: devBobGarden2Id
+    value: ''
+  - key: devCharlieGardenId
+    value: ''
+  - key: bobDeviceIdentifier
+    value: ''
+  - key: charlieDeviceIdentifier
+    value: ''
+  - key: bobDeviceId
+    value: ''
+  - key: charlieDeviceId
+    value: ''

@@ -1,0 +1,34 @@
+$kind: http-request
+url: "{{baseUrl}}/devices"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "gardenId": "{{devBobGarden1Id}}",
+      "deviceIdentifier": "{{bobDeviceIdentifier}}"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: beforeRequest
+    code: pm.environment.set('bobDeviceIdentifier', `esp32-bob-${Date.now()}`);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 201', () => {
+        pm.response.to.have.status(201);
+      });
+      const dev = pm.response.json();
+      pm.test('Device created and linked to Bob Garden #1', () => {
+        pm.expect(dev.gardenId).to.eql(pm.environment.get('devBobGarden1Id'));
+        pm.expect(dev.deviceIdentifier).to.eql(pm.environment.get('bobDeviceIdentifier'));
+        pm.expect(dev._count.sensorData).to.eql(0);
+      });
+      pm.environment.set('bobDeviceId', dev.id);
+    language: text/javascript
+order: 4000

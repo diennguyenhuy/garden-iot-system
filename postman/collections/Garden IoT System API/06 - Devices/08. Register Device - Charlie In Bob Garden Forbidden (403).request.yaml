@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/devices"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "gardenId": "{{devBobGarden1Id}}",
+      "deviceIdentifier": "esp32-intruder-01"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{charlieToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 403 Forbidden', () => {
+        pm.response.to.have.status(403);
+      });
+    language: text/javascript
+order: 8000

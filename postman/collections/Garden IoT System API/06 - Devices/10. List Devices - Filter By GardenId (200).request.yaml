@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/devices?gardenId={{devBobGarden1Id}}"
+method: GET
+queryParams:
+  gardenId: "{{devBobGarden1Id}}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const list = pm.response.json();
+      pm.test('Returns only devices in Bob Garden #1', () => {
+        pm.expect(list).to.be.an('array').and.not.empty;
+        list.forEach(d => pm.expect(d.gardenId).to.eql(pm.environment.get('devBobGarden1Id')));
+      });
+    language: text/javascript
+order: 10000

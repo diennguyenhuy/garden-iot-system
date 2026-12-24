@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/devices/{{bobDeviceId}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      pm.test('Returns requested device', () => {
+        pm.expect(pm.response.json().id).to.eql(pm.environment.get('bobDeviceId'));
+      });
+    language: text/javascript
+order: 13000

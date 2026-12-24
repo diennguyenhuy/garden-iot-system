@@ -6,7 +6,7 @@ workspace:
 
 cloudResources:
   collections:
-    ../postman/collections/Garden IoT System API: 69934ea5-5240-4368-9f05-15bc6cdbaac5
+    ../postman/collections/Garden IoT System API: 0c40428d-8157-4536-a5f4-93619f1feb0d
 
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
