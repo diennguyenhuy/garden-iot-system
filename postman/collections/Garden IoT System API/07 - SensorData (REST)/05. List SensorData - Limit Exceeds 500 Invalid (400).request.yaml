@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/sensor-data?limit=999"
+method: GET
+queryParams:
+  limit: "999"
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 400 Bad Request', () => {
+        pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 5000

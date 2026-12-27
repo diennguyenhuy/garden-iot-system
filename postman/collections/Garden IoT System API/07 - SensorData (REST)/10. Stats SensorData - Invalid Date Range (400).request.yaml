@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/sensor-data/stats?from=2026-12-30T00:00:00.000Z&to=2026-12-01T00:00:00.000Z"
+method: GET
+queryParams:
+  from: 2026-12-30T00:00:00.000Z
+  to: 2026-12-01T00:00:00.000Z
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 400 Bad Request', () => {
+        pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 10000

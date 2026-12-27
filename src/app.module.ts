@@ -15,6 +15,9 @@ import { VegetablesModule } from './vegetables/vegetables.module.js';
 import { SalesModule } from './sales/sales.module.js';
 import { RevenueModule } from './revenue/revenue.module.js';
 import { DevicesModule } from './devices/devices.module.js';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { SensorDataModule } from './sensor-data/sensor-data.module.js';
+import { MqttModule } from './mqtt/mqtt.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -40,6 +43,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     SalesModule,
     RevenueModule,
     DevicesModule,
+    EventEmitterModule.forRoot(),
+    SensorDataModule,
+    MqttModule,
   ],
   controllers: [AppController],
   providers: [
