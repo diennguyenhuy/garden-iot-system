@@ -68,3 +68,7 @@ values:
     value: ''
   - key: charlieDeviceId
     value: ''
+  - key: sensorBobGardenId
+    value: ''
+  - key: sensorBobDeviceId
+    value: ''

@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/sensor-data/stats?gardenId={{sensorBobGardenId}}"
+method: GET
+queryParams:
+  gardenId: "{{sensorBobGardenId}}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+      const data = pm.response.json();
+      pm.test('Returns range, count, temperature and humidity stats', () => {
+        pm.expect(data).to.include.keys(['range', 'count', 'temperature', 'humidity']);
+        pm.expect(data.count).to.eql(0);
+      });
+    language: text/javascript
+order: 9000

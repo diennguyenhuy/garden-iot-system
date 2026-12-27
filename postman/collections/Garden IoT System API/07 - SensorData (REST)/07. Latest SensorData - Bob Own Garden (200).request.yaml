@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/sensor-data/latest?gardenId={{sensorBobGardenId}}"
+method: GET
+queryParams:
+  gardenId: "{{sensorBobGardenId}}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 200', () => {
+        pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 7000

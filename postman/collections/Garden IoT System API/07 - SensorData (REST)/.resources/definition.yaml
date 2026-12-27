@@ -1,0 +1,3 @@
+$kind: collection
+description: Covers SensorData query validation, latest & 24h stats endpoints, and ownership/RBAC enforcement.
+order: 7000
