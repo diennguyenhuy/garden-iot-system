@@ -18,6 +18,7 @@ import { DevicesModule } from './devices/devices.module.js';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { SensorDataModule } from './sensor-data/sensor-data.module.js';
 import { MqttModule } from './mqtt/mqtt.module.js';
+import { RealtimeModule } from './realtime/realtime.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -46,6 +47,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     EventEmitterModule.forRoot(),
     SensorDataModule,
     MqttModule,
+    RealtimeModule,
   ],
   controllers: [AppController],
   providers: [

@@ -11,7 +11,7 @@ import { EnvConfig } from '../common/config/env.validation.js';
 @Module({
   providers: [AuthService, JwtStrategy],
   controllers: [AuthController],
-  exports: [AuthService],
+  exports: [AuthService, JwtModule],
   imports: [
     UsersModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
