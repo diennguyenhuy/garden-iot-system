@@ -4,7 +4,10 @@ import { type CreateGardenInput, createGardenSchema, type UpdateGardenInput, upd
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { type SafeUser } from '../users/users.types.js';
 import { uuidSchema } from '../common/schemas/uuid.schema.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Gardens')
+@ApiBearerAuth()
 @Controller('gardens')
 export class GardensController {
     constructor(private readonly gardensService: GardensService) {}

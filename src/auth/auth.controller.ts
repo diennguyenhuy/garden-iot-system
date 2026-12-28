@@ -3,7 +3,9 @@ import { AuthService } from './auth.service.js';
 import { type LoginInput, loginSchema, type RegisterInput, registerSchema } from './auth.schemas.js';
 import { AuthResponse } from './auth.types.js';
 import { Public } from '../common/decorators/public.decorator.js';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
     constructor(private readonly authService: AuthService) {}

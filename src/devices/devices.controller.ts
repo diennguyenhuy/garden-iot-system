@@ -4,7 +4,10 @@ import { type CreateDeviceInput, createDeviceSchema, type ListDevicesQuery, list
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { type SafeUser } from '../users/users.types.js';
 import { uuidSchema } from '../common/schemas/uuid.schema.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Devices')
+@ApiBearerAuth()
 @Controller('devices')
 export class DevicesController {
     constructor(private readonly devicesService: DevicesService) {}

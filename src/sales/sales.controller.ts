@@ -4,7 +4,10 @@ import { type CreateSaleInput, createSaleSchema, type ListSalesQuery, listSalesQ
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { type SafeUser } from '../users/users.types.js';
 import { uuidSchema } from '../common/schemas/uuid.schema.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Sales')
+@ApiBearerAuth()
 @Controller('sales')
 export class SalesController {
     constructor(private readonly salesService: SalesService) {}
