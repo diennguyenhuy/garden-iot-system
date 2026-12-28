@@ -1,0 +1,3 @@
+$kind: collection
+description: Covers LED control commands (red/yellow/green) published via MQTT with 202 Accepted, Zod validation, and ownership/RBAC enforcement.
+order: 8000

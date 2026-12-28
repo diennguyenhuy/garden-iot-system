@@ -1,0 +1,33 @@
+$kind: http-request
+url: "{{baseUrl}}/environment-control/devices/{{ctrlBobDeviceId}}/leds"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "red": "ON",
+      "yellow": "OFF",
+      "green": "ON"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bobToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 202 Accepted', () => {
+        pm.response.to.have.status(202);
+      });
+      const res = pm.response.json();
+      pm.test('Publishes LED command to MQTT commands topic', () => {
+        pm.expect(res.status).to.eql('command_published');
+        pm.expect(res.topic).to.match(/\/commands$/);
+        pm.expect(res.command.gardenId).to.eql(pm.environment.get('ctrlBobGardenId'));
+        pm.expect(res.command.userId).to.eql(pm.environment.get('bobId'));
+        pm.expect(res.command.leds).to.eql({ red: 'ON', yellow: 'OFF', green: 'ON' });
+      });
+    language: text/javascript
+order: 3000
