@@ -72,3 +72,7 @@ values:
     value: ''
   - key: sensorBobDeviceId
     value: ''
+  - key: ctrlBobGardenId
+    value: ''
+  - key: ctrlBobDeviceId
+    value: ''

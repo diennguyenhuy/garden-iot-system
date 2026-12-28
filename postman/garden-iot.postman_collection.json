@@ -3799,6 +3799,291 @@
           }
         }
       ]
+    },
+    {
+      "name": "08 - Environment Control",
+      "description": "Covers LED control commands (red/yellow/green) published via MQTT with 202 Accepted, Zod validation, and ownership/RBAC enforcement.",
+      "item": [
+        {
+          "name": "01. Setup - Bob Creates Garden for Control (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('ctrlBobGardenId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob LED Control Garden\"\n}"
+            },
+            "url": "{{baseUrl}}/gardens"
+          }
+        },
+        {
+          "name": "02. Setup - Bob Registers Device for Control (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('ctrlDevId', `esp32-led-${Date.now()}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.environment.set('ctrlBobDeviceId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gardenId\": \"{{ctrlBobGardenId}}\",\n  \"deviceIdentifier\": \"{{ctrlDevId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/devices"
+          }
+        },
+        {
+          "name": "03. Control LEDs - Bob Turns On Red & Green (202)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 202 Accepted', () => {",
+                  "  pm.response.to.have.status(202);",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test('Publishes LED command to MQTT commands topic', () => {",
+                  "  pm.expect(res.status).to.eql('command_published');",
+                  "  pm.expect(res.topic).to.match(/\\/commands$/);",
+                  "  pm.expect(res.command.gardenId).to.eql(pm.environment.get('ctrlBobGardenId'));",
+                  "  pm.expect(res.command.userId).to.eql(pm.environment.get('bobId'));",
+                  "  pm.expect(res.command.leds).to.eql({ red: 'ON', yellow: 'OFF', green: 'ON' });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"red\": \"ON\",\n  \"yellow\": \"OFF\",\n  \"green\": \"ON\"\n}"
+            },
+            "url": "{{baseUrl}}/environment-control/devices/{{ctrlBobDeviceId}}/leds"
+          }
+        },
+        {
+          "name": "04. Control LEDs - Admin Controls Bob Device (202)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 202 Accepted', () => {",
+                  "  pm.response.to.have.status(202);",
+                  "});",
+                  "pm.test('Yellow LED set to ON', () => {",
+                  "  pm.expect(pm.response.json().command.leds).to.eql({ yellow: 'ON' });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"yellow\": \"ON\"\n}"
+            },
+            "url": "{{baseUrl}}/environment-control/devices/{{ctrlBobDeviceId}}/leds"
+          }
+        },
+        {
+          "name": "05. Control LEDs - Charlie Forbidden (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403 Forbidden', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{charlieToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"red\": \"OFF\"\n}"
+            },
+            "url": "{{baseUrl}}/environment-control/devices/{{ctrlBobDeviceId}}/leds"
+          }
+        },
+        {
+          "name": "06. Control LEDs - Empty Body Invalid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{baseUrl}}/environment-control/devices/{{ctrlBobDeviceId}}/leds"
+          }
+        },
+        {
+          "name": "07. Control LEDs - Invalid State Value (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"red\": \"BLINK\"\n}"
+            },
+            "url": "{{baseUrl}}/environment-control/devices/{{ctrlBobDeviceId}}/leds"
+          }
+        },
+        {
+          "name": "08. Control LEDs - Non-existent Device (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"green\": \"ON\"\n}"
+            },
+            "url": "{{baseUrl}}/environment-control/devices/00000000-0000-4000-8000-000000000000/leds"
+          }
+        },
+        {
+          "name": "09. Cleanup - Delete Bob Control Garden (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', () => {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{bobToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/gardens/{{ctrlBobGardenId}}"
+          }
+        }
+      ]
     }
   ]
 }

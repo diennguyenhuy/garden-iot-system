@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/environment-control/devices/{{ctrlBobDeviceId}}/leds"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "yellow": "ON"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code is 202 Accepted', () => {
+        pm.response.to.have.status(202);
+      });
+      pm.test('Yellow LED set to ON', () => {
+        pm.expect(pm.response.json().command.leds).to.eql({ yellow: 'ON' });
+      });
+    language: text/javascript
+order: 4000
