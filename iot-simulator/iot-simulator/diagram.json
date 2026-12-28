@@ -1,0 +1,189 @@
+{
+    "version": 1,
+    "author": "Garden IoT System",
+    "editor": "wokwi",
+    "parts": [
+        {
+            "type": "board-esp32-devkit-c-v4",
+            "id": "esp",
+            "top": 0,
+            "left": 0,
+            "attrs": {}
+        },
+        {
+            "type": "wokwi-dht22",
+            "id": "dht1",
+            "top": -110,
+            "left": 140,
+            "attrs": {
+                "temperature": "26.5",
+                "humidity": "62.0"
+            }
+        },
+        {
+            "type": "wokwi-led",
+            "id": "led_red",
+            "top": 40,
+            "left": -150,
+            "attrs": {
+                "color": "red"
+            }
+        },
+        {
+            "type": "wokwi-led",
+            "id": "led_yellow",
+            "top": 100,
+            "left": -150,
+            "attrs": {
+                "color": "yellow"
+            }
+        },
+        {
+            "type": "wokwi-led",
+            "id": "led_green",
+            "top": 160,
+            "left": -150,
+            "attrs": {
+                "color": "green"
+            }
+        },
+        {
+            "type": "wokwi-resistor",
+            "id": "r1",
+            "top": 68,
+            "left": -95,
+            "attrs": {
+                "value": "220"
+            }
+        },
+        {
+            "type": "wokwi-resistor",
+            "id": "r2",
+            "top": 128,
+            "left": -95,
+            "attrs": {
+                "value": "220"
+            }
+        },
+        {
+            "type": "wokwi-resistor",
+            "id": "r3",
+            "top": 188,
+            "left": -95,
+            "attrs": {
+                "value": "220"
+            }
+        }
+    ],
+    "connections": [
+        [
+            "esp:TX",
+            "$serialMonitor:RX",
+            "",
+            []
+        ],
+        [
+            "esp:RX",
+            "$serialMonitor:TX",
+            "",
+            []
+        ],
+        [
+            "dht1:VCC",
+            "esp:3V3",
+            "red",
+            [
+                "v20",
+                "h-120"
+            ]
+        ],
+        [
+            "dht1:GND",
+            "esp:GND.2",
+            "black",
+            [
+                "v10",
+                "h-60"
+            ]
+        ],
+        [
+            "dht1:SDA",
+            "esp:15",
+            "cyan",
+            [
+                "v30",
+                "h-30"
+            ]
+        ],
+        [
+            "esp:25",
+            "r1:2",
+            "red",
+            [
+                "h-30"
+            ]
+        ],
+        [
+            "r1:1",
+            "led_red:A",
+            "red",
+            []
+        ],
+        [
+            "led_red:C",
+            "esp:GND.1",
+            "black",
+            [
+                "v100",
+                "h120"
+            ]
+        ],
+        [
+            "esp:26",
+            "r2:2",
+            "gold",
+            [
+                "h-30"
+            ]
+        ],
+        [
+            "r2:1",
+            "led_yellow:A",
+            "gold",
+            []
+        ],
+        [
+            "led_yellow:C",
+            "esp:GND.1",
+            "black",
+            [
+                "v40",
+                "h120"
+            ]
+        ],
+        [
+            "esp:27",
+            "r3:2",
+            "green",
+            [
+                "h-30"
+            ]
+        ],
+        [
+            "r3:1",
+            "led_green:A",
+            "green",
+            []
+        ],
+        [
+            "led_green:C",
+            "esp:GND.1",
+            "black",
+            [
+                "v-20",
+                "h120"
+            ]
+        ]
+    ],
+    "dependencies": {}
+}
