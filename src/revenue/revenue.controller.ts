@@ -3,7 +3,10 @@ import { RevenueService } from './revenue.service.js';
 import { type RevenueBreakdownQuery, revenueBreakdownQuerySchema, type RevenueByGardenQuery, revenueByGardenSchema, type RevenueSummaryQuery, revenueSummaryQuerySchema } from './revenue.schemas.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { type SafeUser } from '../users/users.types.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Revenue')
+@ApiBearerAuth()
 @Controller('revenue')
 export class RevenueController {
     constructor(private readonly revenueService: RevenueService) {}

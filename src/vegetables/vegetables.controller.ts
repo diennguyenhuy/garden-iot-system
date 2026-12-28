@@ -4,7 +4,10 @@ import { type CreateVegetableInput, createVegetableSchema, type ListVegetablesQu
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { type SafeUser } from '../users/users.types.js';
 import { uuidSchema } from '../common/schemas/uuid.schema.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Vegetables')
+@ApiBearerAuth()
 @Controller('vegetables')
 export class VegetablesController {
     constructor(private readonly vegetablesService: VegetablesService) {}

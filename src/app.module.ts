@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
@@ -7,7 +7,7 @@ import { validateEnv } from './common/config/env.validation.js';
 import { DatabaseModule } from './infrastructure/database/database.module.js';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from './common/guards/roles.guard.js';
 import { GardensModule } from './gardens/gardens.module.js';
@@ -20,6 +20,8 @@ import { SensorDataModule } from './sensor-data/sensor-data.module.js';
 import { MqttModule } from './mqtt/mqtt.module.js';
 import { RealtimeModule } from './realtime/realtime.module.js';
 import { EnvironmentControlModule } from './environment-control/environment-control.module.js';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
+import { HttpLoggerMiddleware } from './common/middleware/http-logger.middleware.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -61,7 +63,15 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
-    }
+    },
+    {
+      provide: APP_FILTER,
+      useClass: AllExceptionsFilter,
+    },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(HttpLoggerMiddleware).forRoutes('*path');
+  }
+}
